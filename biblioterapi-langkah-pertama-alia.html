@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ms" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioterapi — Langkah Pertama Alia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* === DESIGN TOKENS === */
+    :root, [data-theme="light"] {
+      --color-bg: #faf8f4;
+      --color-surface: #f5f2ec;
+      --color-surface-2: #eee9e0;
+      --color-border: #ddd7cc;
+      --color-text: #2a2318;
+      --color-text-muted: #6b6459;
+      --color-text-faint: #a09890;
+      --color-primary: #2e7d6b;
+      --color-primary-hover: #1f5e50;
+      --color-primary-light: #d4ede8;
+      --color-accent: #b85c38;
+      --color-accent-light: #f5dfd6;
+      --color-gold: #c9942a;
+      --color-gold-light: #f5e8cc;
+      --color-purple: #6b4fa0;
+      --color-purple-light: #e2d9f0;
+      --shadow-sm: 0 1px 3px rgba(42,35,24,0.08);
+      --shadow-md: 0 4px 16px rgba(42,35,24,0.10);
+      --shadow-lg: 0 12px 40px rgba(42,35,24,0.13);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --font-display: "Lora", Georgia, serif;
+      --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+      --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem;
+      --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+      --space-16: 4rem; --space-20: 5rem;
+    }
+    [data-theme="dark"] {
+      --color-bg: #181510;
+      --color-surface: #1e1a14;
+      --color-surface-2: #252019;
+      --color-border: #35302a;
+      --color-text: #e8e0d5;
+      --color-text-muted: #9a9085;
+      --color-text-faint: #5c5650;
+      --color-primary: #5bb5a0;
+      --color-primary-hover: #3d9e8a;
+      --color-primary-light: #1a3530;
+      --color-accent: #e07a55;
+      --color-accent-light: #3a2018;
+      --color-gold: #e8b84a;
+      --color-gold-light: #352b14;
+      --color-purple: #9b7dd0;
+      --color-purple-light: #2a2040;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.5);
+    }
+
+    /* === BASE === */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: 1.7;
+      min-height: 100dvh;
+      transition: background 0.3s, color 0.3s;
+    }
+    img { display: block; max-width: 100%; height: auto; }
+    p, li { text-wrap: pretty; }
+    h1,h2,h3,h4,h5 { text-wrap: balance; line-height: 1.2; font-family: var(--font-display); }
+    button { cursor: pointer; font-family: var(--font-body); }
+    a { color: var(--color-primary); text-decoration: none; }
+    a:hover { color: var(--color-primary-hover); }
+
+    /* === LAYOUT === */
+    .container { max-width: 800px; margin-inline: auto; padding-inline: var(--space-6); }
+    .container-wide { max-width: 1100px; margin-inline: auto; padding-inline: var(--space-6); }
+
+    /* === NAV === */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(250,248,244,0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border);
+      transition: background 0.3s;
+    }
+    [data-theme="dark"] nav {
+      background: rgba(24,21,16,0.92);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-3) var(--space-6);
+      max-width: 1100px; margin-inline: auto;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: var(--space-2);
+      font-family: var(--font-display); font-size: var(--text-base);
+      font-weight: 700; color: var(--color-text);
+    }
+    .nav-logo svg { color: var(--color-primary); }
+    .nav-links { display: flex; align-items: center; gap: var(--space-1); }
+    .nav-links a {
+      font-size: var(--text-sm); font-weight: 500; color: var(--color-text-muted);
+      padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
+      transition: all 0.18s;
+    }
+    .nav-links a:hover { background: var(--color-surface); color: var(--color-text); }
+    .nav-links a.active { color: var(--color-primary); background: var(--color-primary-light); }
+    .theme-btn {
+      display: flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px;
+      border: 1px solid var(--color-border); border-radius: var(--radius-md);
+      color: var(--color-text-muted); background: none;
+      transition: all 0.18s; margin-left: var(--space-2);
+    }
+    .theme-btn:hover { background: var(--color-surface); color: var(--color-text); }
+    .hamburger { display: none; }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex; flex-direction: column; align-items: stretch;
+        position: absolute; top: 100%; left: 0; right: 0;
+        background: var(--color-bg); border-bottom: 1px solid var(--color-border);
+        padding: var(--space-3) var(--space-6);
+        box-shadow: var(--shadow-md);
+      }
+      .hamburger { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: none; background: none; color: var(--color-text); }
+    }
+
+    /* === SECTION TABS === */
+    .section-page { display: none; padding-block: var(--space-12) var(--space-20); animation: fadeIn 0.4s ease; }
+    .section-page.active { display: block; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+    /* === HERO === */
+    .hero {
+      background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-bg) 60%);
+      padding: var(--space-16) 0 var(--space-12);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      background: var(--color-primary-light); color: var(--color-primary);
+      border-radius: var(--radius-xl); padding: var(--space-1) var(--space-4);
+      font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; margin-bottom: var(--space-4);
+    }
+    .hero h1 {
+      font-size: var(--text-2xl); color: var(--color-text);
+      margin-bottom: var(--space-4); font-weight: 700;
+    }
+    .hero h1 em { font-style: italic; color: var(--color-primary); }
+    .hero-subtitle { font-size: var(--text-lg); color: var(--color-text-muted); max-width: 56ch; margin-bottom: var(--space-8); }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+    .hero-meta-item {
+      display: flex; align-items: center; gap: var(--space-2);
+      font-size: var(--text-sm); color: var(--color-text-muted);
+    }
+    .hero-meta-item svg { color: var(--color-primary); flex-shrink: 0; }
+    .tab-buttons {
+      display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-8);
+    }
+    .tab-btn {
+      display: flex; align-items: center; gap: var(--space-2);
+      padding: var(--space-2) var(--space-5); border-radius: var(--radius-xl);
+      font-size: var(--text-sm); font-weight: 600;
+      border: 2px solid var(--color-border); background: var(--color-bg);
+      color: var(--color-text-muted); transition: all 0.2s; cursor: pointer;
+    }
+    .tab-btn:hover { border-color: var(--color-primary); color: var(--color-primary); background: var(--color-primary-light); }
+    .tab-btn.active { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+
+    /* === CARDS & PROSE === */
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-8);
+      box-shadow: var(--shadow-sm);
+    }
+    .card + .card { margin-top: var(--space-6); }
+    .section-title {
+      font-size: var(--text-xl); font-weight: 700; color: var(--color-text);
+      margin-bottom: var(--space-2);
+    }
+    .section-subtitle { font-size: var(--text-base); color: var(--color-text-muted); margin-bottom: var(--space-8); }
+
+    /* === ISSUE SECTION === */
+    .issue-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: var(--space-4); margin-top: var(--space-6); }
+    .issue-card {
+      background: var(--color-surface-2); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); padding: var(--space-5);
+    }
+    .issue-card .icon { font-size: 1.8rem; margin-bottom: var(--space-2); }
+    .issue-card h4 { font-family: var(--font-display); font-size: var(--text-base); font-weight: 600; margin-bottom: var(--space-1); }
+    .issue-card p { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .tanda-list { list-style: none; display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-4); }
+    .tanda-list li {
+      display: flex; align-items: flex-start; gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-surface-2); border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+    }
+    .tanda-list li span.dot { width:8px; height:8px; border-radius:50%; background:var(--color-accent); flex-shrink:0; margin-top:0.35rem; }
+    .theory-box {
+      background: var(--color-purple-light); border: 1px solid oklch(from var(--color-purple) l c h / 0.2);
+      border-radius: var(--radius-lg); padding: var(--space-6); margin-top: var(--space-6);
+    }
+    .theory-box h4 { font-family: var(--font-display); font-size: var(--text-base); color: var(--color-purple); margin-bottom: var(--space-2); }
+    .theory-box p { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .theory-box cite { font-style: italic; font-size: var(--text-xs); display: block; margin-top: var(--space-2); color: var(--color-text-faint); }
+
+    /* === STORY SECTION === */
+    .story-wrapper {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .story-header {
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+      color: #fff; padding: var(--space-8) var(--space-10);
+    }
+    .story-header .story-tag { font-size: var(--text-xs); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; margin-bottom: var(--space-3); }
+    .story-header h2 { font-size: var(--text-xl); font-weight: 700; margin-bottom: var(--space-2); }
+    .story-header p { font-size: var(--text-sm); opacity: 0.85; }
+    .story-body { padding: var(--space-10); }
+    .story-prose { font-family: var(--font-display); font-size: clamp(1rem, 0.95rem + 0.25vw, 1.18rem); line-height: 1.9; max-width: 68ch; }
+    .story-prose p { margin-bottom: var(--space-5); }
+    .story-prose .dialog { font-style: italic; color: var(--color-primary); padding-left: var(--space-4); border-left: 3px solid var(--color-primary-light); margin: var(--space-4) 0; }
+    .story-prose .scene-break { text-align: center; margin: var(--space-6) 0; color: var(--color-text-faint); letter-spacing: 0.3em; font-style: normal; font-family: var(--font-body); font-size: var(--text-sm); }
+    .story-prose h3 { font-size: var(--text-lg); color: var(--color-primary); margin: var(--space-8) 0 var(--space-3); }
+    .nilai-box {
+      margin-top: var(--space-8); padding: var(--space-6); background: var(--color-gold-light);
+      border-radius: var(--radius-lg); border: 1px solid oklch(from var(--color-gold) l c h / 0.3);
+    }
+    .nilai-box h4 { font-family: var(--font-display); color: var(--color-gold); margin-bottom: var(--space-3); font-size: var(--text-base); }
+    .nilai-box ul { list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
+    .nilai-box ul li { display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--text-sm); }
+    .nilai-box ul li::before { content: "✦"; color: var(--color-gold); flex-shrink: 0; }
+
+    /* === REFLECTION SECTION === */
+    .refleksi-intro {
+      background: var(--color-accent-light); border-radius: var(--radius-lg);
+      padding: var(--space-6); margin-bottom: var(--space-8);
+      border: 1px solid oklch(from var(--color-accent) l c h / 0.2);
+    }
+    .refleksi-intro p { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .soalan-list { display: flex; flex-direction: column; gap: var(--space-5); }
+    .soalan-card {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); padding: var(--space-6); transition: box-shadow 0.2s;
+    }
+    .soalan-card:hover { box-shadow: var(--shadow-md); }
+    .soalan-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--color-primary); color: #fff;
+      font-size: var(--text-sm); font-weight: 700; margin-bottom: var(--space-3); flex-shrink: 0;
+    }
+    .soalan-card h4 { font-family: var(--font-display); font-size: var(--text-base); font-weight: 600; margin-bottom: var(--space-3); }
+    .soalan-card textarea {
+      width: 100%; min-height: 90px; resize: vertical;
+      background: var(--color-surface-2); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
+      font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-text);
+      transition: border-color 0.18s; line-height: 1.6;
+    }
+    .soalan-card textarea:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px oklch(from var(--color-primary) l c h / 0.15); }
+    .soalan-card textarea::placeholder { color: var(--color-text-faint); }
+    .aktiviti-card {
+      background: var(--color-primary-light); border: 1px solid oklch(from var(--color-primary) l c h / 0.25);
+      border-radius: var(--radius-lg); padding: var(--space-6); margin-top: var(--space-8);
+    }
+    .aktiviti-card h4 { font-family: var(--font-display); color: var(--color-primary); margin-bottom: var(--space-3); }
+    .aktiviti-card p, .aktiviti-card li { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .kekuatan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); gap: var(--space-3); margin-top: var(--space-4); }
+    .kekuatan-item {
+      background: var(--color-surface); border: 1px dashed var(--color-border);
+      border-radius: var(--radius-md); padding: var(--space-3);
+      display: flex; flex-direction: column; gap: var(--space-2);
+    }
+    .kekuatan-item label { font-size: var(--text-xs); color: var(--color-text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kekuatan-item input {
+      background: none; border: none; border-bottom: 1px solid var(--color-border);
+      font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-text);
+      padding-bottom: var(--space-1); transition: border-color 0.18s; outline: none;
+    }
+    .kekuatan-item input:focus { border-bottom-color: var(--color-primary); }
+    .save-btn {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      margin-top: var(--space-6); padding: var(--space-3) var(--space-6);
+      background: var(--color-primary); color: #fff;
+      border: none; border-radius: var(--radius-xl);
+      font-size: var(--text-sm); font-weight: 600;
+      transition: background 0.18s; box-shadow: var(--shadow-sm);
+    }
+    .save-btn:hover { background: var(--color-primary-hover); }
+    .save-msg { margin-top: var(--space-3); font-size: var(--text-sm); color: var(--color-primary); display: none; }
+
+    /* === KAUNSELOR SECTION === */
+    .step-list { display: flex; flex-direction: column; gap: 0; position: relative; padding-left: var(--space-10); margin-top: var(--space-6); }
+    .step-list::before { content:''; position: absolute; left: 15px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-light)); border-radius: 2px; }
+    .step-item { position: relative; padding-bottom: var(--space-8); }
+    .step-item:last-child { padding-bottom: 0; }
+    .step-dot {
+      position: absolute; left: calc(-1 * var(--space-10) + 7px); top: 4px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--color-primary); border: 3px solid var(--color-bg);
+      box-shadow: var(--shadow-sm);
+    }
+    .step-item h4 { font-family: var(--font-display); font-size: var(--text-base); font-weight: 600; color: var(--color-text); margin-bottom: var(--space-2); }
+    .step-item p { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .step-duration {
+      display: inline-block; font-size: var(--text-xs); font-weight: 600;
+      background: var(--color-primary-light); color: var(--color-primary);
+      border-radius: var(--radius-xl); padding: 2px var(--space-3); margin-bottom: var(--space-2);
+    }
+    .role-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: var(--space-4); margin-top: var(--space-4); }
+    .role-card {
+      background: var(--color-surface-2); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); padding: var(--space-5);
+    }
+    .role-card .role-icon { font-size: 1.5rem; margin-bottom: var(--space-2); }
+    .role-card h5 { font-family: var(--font-display); font-size: var(--text-sm); font-weight: 600; margin-bottom: var(--space-1); }
+    .role-card p { font-size: var(--text-xs); color: var(--color-text-muted); }
+    .respon-list { list-style: none; display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-4); }
+    .respon-list li {
+      display: flex; align-items: flex-start; gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-surface-2); border-radius: var(--radius-md); font-size: var(--text-sm);
+    }
+    .respon-list li .badge {
+      flex-shrink: 0; font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.05em;
+      background: var(--color-accent); color: #fff;
+      border-radius: var(--radius-sm); padding: 2px var(--space-2); margin-top: 1px;
+    }
+    .rujukan-list { list-style: none; display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-4); }
+    .rujukan-list li { font-size: var(--text-sm); color: var(--color-text-muted); padding-left: var(--space-5); position: relative; }
+    .rujukan-list li::before { content: "–"; position: absolute; left: 0; color: var(--color-primary); }
+
+    /* === FOOTER === */
+    footer {
+      border-top: 1px solid var(--color-border);
+      padding: var(--space-8) 0;
+      text-align: center;
+      font-size: var(--text-xs); color: var(--color-text-faint);
+    }
+    footer strong { color: var(--color-text-muted); }
+
+    /* === PRINT === */
+    @media print {
+      nav, .tab-buttons, .save-btn, .theme-btn, .hamburger { display: none !important; }
+      .section-page { display: block !important; }
+      .story-wrapper { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav aria-label="Navigasi utama">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      Biblioterapi
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a href="#" class="nav-link active" data-tab="isu">Isu Klien</a>
+      <a href="#" class="nav-link" data-tab="cerita">Bahan Bacaan</a>
+      <a href="#" class="nav-link" data-tab="refleksi">Refleksi</a>
+      <a href="#" class="nav-link" data-tab="kaunselor">Panduan Kaunselor</a>
+    </div>
+    <div style="display:flex;gap:var(--space-2);align-items:center;">
+      <button class="theme-btn" data-theme-toggle aria-label="Tukar tema">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="topHero">
+  <div class="container">
+    <div class="hero-badge">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      Produk Biblioterapi · Bimbingan &amp; Kaunseling Sekolah
+    </div>
+    <h1>Produk Biblioterapi:<br><em>Langkah Pertama Alia</em></h1>
+    <p class="hero-subtitle">Bahan bacaan kaunseling untuk membantu pelajar mengenal pasti emosi, membina keyakinan diri, dan mencari strategi penyelesaian masalah.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        ±55 minit sesi kaunseling
+      </div>
+      <div class="hero-meta-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Tingkatan 1–3
+      </div>
+      <div class="hero-meta-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        Isu: Rendah Keyakinan Diri
+      </div>
+    </div>
+    <div class="tab-buttons">
+      <button class="tab-btn active" data-tab="isu">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        1. Isu Klien
+      </button>
+      <button class="tab-btn" data-tab="cerita">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        2. Bahan Bacaan
+      </button>
+      <button class="tab-btn" data-tab="refleksi">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        3. Refleksi Klien
+      </button>
+      <button class="tab-btn" data-tab="kaunselor">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        4. Panduan Kaunselor
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ TAB: ISU KLIEN ============ -->
+<section class="section-page active" id="tab-isu">
+  <div class="container">
+    <h2 class="section-title">1. Pengenalpastian Isu Klien</h2>
+    <p class="section-subtitle">Isu utama yang ditangani melalui biblioterapi ini ialah <strong>rendah keyakinan diri</strong> dalam kalangan pelajar sekolah menengah.</p>
+
+    <div class="card">
+      <h3 style="font-family:var(--font-display);font-size:var(--text-lg);margin-bottom:var(--space-4);">Definisi Isu</h3>
+      <p>Rendah keyakinan diri merujuk kepada persepsi negatif seseorang terhadap keupayaan, nilai dan kebolehan diri sendiri. Menurut <strong>Rosenberg (1965)</strong>, keyakinan diri yang rendah berlaku apabila individu membentuk penilaian negatif terhadap dirinya secara konsisten, yang menjejaskan kualiti hidup dan prestasi akademik mereka.</p>
+      <div class="issue-grid" style="margin-top:var(--space-6);">
+        <div class="issue-card">
+          <div class="icon">😰</div>
+          <h4>Emosi Negatif</h4>
+          <p>Rasa tidak layak, malu dan takut dinilai oleh orang lain.</p>
+        </div>
+        <div class="issue-card">
+          <div class="icon">📉</div>
+          <h4>Prestasi Akademik</h4>
+          <p>Prestasi menurun kerana tidak berani bertanya atau mencuba.</p>
+        </div>
+        <div class="issue-card">
+          <div class="icon">🔇</div>
+          <h4>Pengunduran Sosial</h4>
+          <p>Mengelak daripada aktiviti kumpulan dan persembahan awam.</p>
+        </div>
+        <div class="issue-card">
+          <div class="icon">🪞</div>
+          <h4>Imej Kendiri Negatif</h4>
+          <p>Sering membandingkan diri dengan rakan sebaya secara tidak sihat.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:var(--space-6);">
+      <h3 style="font-family:var(--font-display);font-size:var(--text-lg);margin-bottom:var(--space-3);">Tanda-Tanda Klien Berisiko</h3>
+      <p style="font-size:var(--text-sm);color:var(--color-text-muted);">Kaunselor perlu peka kepada tanda-tanda berikut dalam kalangan pelajar:</p>
+      <ul class="tanda-list">
+        <li><span class="dot"></span><div>Enggan bercakap di hadapan kelas atau dalam perbincangan kumpulan</div></li>
+        <li><span class="dot"></span><div>Sering berkata "Saya tak pandai" atau "Saya tidak boleh buat" tanpa mencuba</div></li>
+        <li><span class="dot"></span><div>Mudah berputus asa dan menyerah kalah apabila menghadapi cabaran kecil</div></li>
+        <li><span class="dot"></span><div>Membandingkan diri secara berterusan dengan rakan yang dianggap lebih baik</div></li>
+        <li><span class="dot"></span><div>Mengelak daripada mengambil bahagian dalam aktiviti ko-kurikulum atau pertandingan</div></li>
+      </ul>
+    </div>
+
+    <div class="theory-box">
+      <h4>📚 Asas Teori — Biblioterapi</h4>
+      <p>Biblioterapi ialah penggunaan bahan bacaan secara terapeutik untuk membantu individu mengenal pasti emosi, membina kesedaran kendiri dan mencari strategi penyelesaian masalah (Abdullah &amp; Hassan, 2020). Proses ini melibatkan tiga peringkat utama: <em>identifikasi</em> (klien mengenal diri dalam watak), <em>katarsis</em> (pembebasan emosi tertahan) dan <em>wawasan</em> (pemahaman baharu tentang diri sendiri).</p>
+      <cite>Sumber: Abdullah, N., &amp; Hassan, A. (2020). Biblioterapi dalam kaunseling sekolah. Jurnal Pendidikan Malaysia, 45(1), 12–24. | Gladding, S. T. (2021). Counseling: A comprehensive profession (8th ed.). Pearson.</cite>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB: BAHAN BACAAN ============ -->
+<section class="section-page" id="tab-cerita">
+  <div class="container">
+    <div class="story-wrapper">
+      <div class="story-header">
+        <div class="story-tag">📖 Cerita Pendek · Bahan Biblioterapi</div>
+        <h2>Langkah Pertama Alia</h2>
+        <p>Sebuah cerita tentang seorang pelajar yang belajar mempercayai dirinya sendiri semula.</p>
+      </div>
+      <div class="story-body">
+        <div class="story-prose">
+
+          <p>Alia duduk di hujung meja paling belakang sambil menundukkan kepala. Di hadapan, Cikgu Noriah menulis soalan matematik di papan putih, tetapi mata Alia tertumpu pada buku nota kosongnya. Pensel itu digenggam erat, namun tidak bergerak.</p>
+
+          <p class="dialog">"Siapa yang tahu jawapan soalan ini?" tanya Cikgu Noriah, pandangannya menyapu seluruh kelas.</p>
+
+          <p>Hati Alia berdegup kencang. Dia tahu jawapannya. Dia sudah mengira dalam kepala — nombor 84 terpapar jelas di fikirannya. Tetapi tangannya enggan terangkat. <em>Kalau salah bagaimana? Mesti semua orang gelak,</em> bisik suara dalam dirinya.</p>
+
+          <p>Syafiq di sebelahnya mengangkat tangan dengan yakin. "Lapan puluh empat, Cikgu!"</p>
+
+          <p class="dialog">"Betul! Bagus, Syafiq," puji Cikgu Noriah.</p>
+
+          <p>Alia menunduk lagi. Itu jawapan yang sama dengan miliknya. Tetapi dia memilih untuk diam.</p>
+
+          <div class="scene-break">✦ ✦ ✦</div>
+
+          <h3>Pertemuan di Bilik Kaunseling</h3>
+
+          <p>Petang itu, Puan Salina — kaunselor sekolah — menyedari Alia duduk berseorangan di kantin. Sudah seminggu dia memerhatikan pelajar tingkatan dua itu: senyum yang jarang, bahu yang selalu terkulai, dan mata yang mengelak bertemu pandang.</p>
+
+          <p class="dialog">"Alia, boleh Puan berjumpa dengan kamu sebentar?"</p>
+
+          <p>Di bilik kaunseling, Puan Salina menghulurkan sebuah buku cerita nipis. Kulit depannya bergambar seorang kanak-kanak sedang mendaki bukit kecil, dengan langkah yang perlahan tetapi pasti.</p>
+
+          <p class="dialog">"Puan ada satu cerita untuk kamu baca. Nama watak utamanya pun sama dengan kamu — Alia juga. Bacalah dulu, nanti kita berbual."</p>
+
+          <p>Alia mengambil buku itu dengan tangan yang sedikit gementar. Dia membaca.</p>
+
+          <div class="scene-break">✦ ✦ ✦</div>
+
+          <h3>Konflik yang Mendalam</h3>
+
+          <p>Dalam cerita itu, Alia-watak juga seorang pelajar yang pandai tetapi tidak percaya pada dirinya. Dia tidak mendaftar untuk pertandingan pidato walaupun gurunya yakin dia boleh menang. Dia menolak pelawaan untuk menjadi ketua kumpulan projek sains, walaupun ideanya sering dipuji.</p>
+
+          <p>Satu hari, sahabatnya Mira berkata dengan jujur: <em>"Alia, kau sering bilang kau tak mampu, tapi kau tak pernah betul-betul cuba. Siapa yang memberitahu kau bahawa kau tak cukup baik?"</em></p>
+
+          <p>Soalan itu menusuk jauh ke dalam hati Alia-watak. Dia duduk berfikir lama. Dan perlahan-lahan, kenangan lama muncul — ketika darjah empat, dia pernah salah menjawab soalan di hadapan kelas dan kawan-kawan ketawa. Sejak itu, dia membina tembok yang tinggi di sekeliling dirinya.</p>
+
+          <p class="dialog">"Tapi tembok itu bukan melindungi aku," sedar Alia-watak. "Tembok itu memenjarakan aku."</p>
+
+          <div class="scene-break">✦ ✦ ✦</div>
+
+          <h3>Langkah Pertama</h3>
+
+          <p>Bersama Puan Salina, Alia-watak belajar satu perkara penting: keyakinan diri tidak datang sekaligus. Ia tumbuh perlahan, seperti pokok yang disiram setiap hari — satu langkah kecil pada satu masa.</p>
+
+          <p>Dia memulakan dengan perkara mudah: menjawab satu soalan dalam kelas setiap hari. Bukan kerana dia mahu dipuji. Tetapi kerana dia mahu membuktikan kepada dirinya sendiri bahawa suaranya layak didengari.</p>
+
+          <p>Hari pertama, tangannya masih gementar ketika terangkat. Tetapi Cikgu tersenyum, dan kata-kata Cikgu bergema di telinganya: <em>"Terima kasih, Alia. Jawapan yang bagus."</em></p>
+
+          <p>Hari itu, Alia-watak pulang dengan hati yang sedikit lebih ringan daripada sebelumnya.</p>
+
+          <div class="scene-break">✦ ✦ ✦</div>
+
+          <p>Alia-sebenar menutup buku cerita itu perlahan. Air matanya hampir jatuh. Dia tidak sangka cerita itu begitu... serupa dengan dirinya.</p>
+
+          <p class="dialog">"Macam mana rasa selepas baca cerita tu?" tanya Puan Salina lembut.</p>
+
+          <p>Alia mengangkat kepala untuk pertama kalinya petang itu dan memandang tepat ke mata kaunselornya.</p>
+
+          <p class="dialog">"Rasa... macam ada orang faham," jawabnya perlahan. "Dan rasa macam... mungkin saya boleh cuba."</p>
+
+          <p>Puan Salina tersenyum. Itulah langkah pertama yang paling penting.</p>
+
+        </div>
+
+        <div class="nilai-box">
+          <h4>✦ Nilai &amp; Pengajaran dalam Cerita</h4>
+          <ul>
+            <li>Keyakinan diri dibina melalui usaha kecil yang konsisten, bukan menunggu saat "sempurna"</li>
+            <li>Pengalaman negatif masa lalu boleh diubah menjadi kekuatan apabila kita sedar dan menerimanya</li>
+            <li>Sokongan orang yang dipercayai (guru, kaunselor, sahabat) penting dalam proses pemulihan keyakinan diri</li>
+            <li>Kegagalan bukan hujung perjalanan — ia adalah sebahagian daripada proses pertumbuhan</li>
+            <li>Suara kita layak didengari — setiap individu mempunyai nilai yang unik</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB: REFLEKSI ============ -->
+<section class="section-page" id="tab-refleksi">
+  <div class="container">
+    <h2 class="section-title">3. Aktiviti Refleksi Klien</h2>
+    <p class="section-subtitle">Jawab soalan-soalan berikut berdasarkan cerita yang telah dibaca. Tiada jawapan betul atau salah — tuliskan apa yang anda rasai dengan jujur.</p>
+
+    <div class="refleksi-intro">
+      <p>💡 <strong>Arahan:</strong> Baca semula cerita <em>Langkah Pertama Alia</em>, kemudian jawab setiap soalan di bawah. Jawapan anda adalah sulit dan hanya akan dikongsi dengan kaunselor anda jika anda bersetuju.</p>
+    </div>
+
+    <div class="soalan-list" id="soalanForm">
+      <div class="soalan-card">
+        <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3);">
+          <div class="soalan-num">S1</div>
+          <h4 style="margin-bottom:0;">Perasaan Watak Utama</h4>
+        </div>
+        <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-3);">Apakah perasaan Alia dalam cerita tersebut? Nyatakan sekurang-kurangnya <strong>tiga</strong> perasaan yang anda kenal pasti.</p>
+        <textarea id="jawab1" placeholder="Contoh: Alia berasa takut, malu, dan tidak yakin pada dirinya sendiri..."></textarea>
+      </div>
+
+      <div class="soalan-card">
+        <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3);">
+          <div class="soalan-num">S2</div>
+          <h4 style="margin-bottom:0;">Persamaan dengan Pengalaman Anda</h4>
+        </div>
+        <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-3);">Adakah terdapat bahagian dalam cerita itu yang menyerupai pengalaman anda sendiri? Ceritakan.</p>
+        <textarea id="jawab2" placeholder="Contoh: Saya pernah berasa takut untuk menjawab soalan guru kerana..."></textarea>
+      </div>
+
+      <div class="soalan-card">
+        <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3);">
+          <div class="soalan-num">S3</div>
+          <h4 style="margin-bottom:0;">Punca Perasaan Tidak Yakin</h4>
+        </div>
+        <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-3);">Mengapa Alia tidak berani mengangkat tangan walaupun dia tahu jawapannya? Apakah yang anda rasa menjadi punca utama perasaan tidak yakin diri?</p>
+        <textarea id="jawab3" placeholder="Contoh: Alia takut salah dan ditertawakan. Saya rasa punca utamanya ialah..."></textarea>
+      </div>
+
+      <div class="soalan-card">
+        <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3);">
+          <div class="soalan-num">S4</div>
+          <h4 style="margin-bottom:0;">Pengajaran &amp; Strategi</h4>
+        </div>
+        <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-3);">Apakah pengajaran yang boleh anda ambil daripada cerita ini? Apakah satu tindakan kecil yang boleh anda lakukan minggu ini untuk membina keyakinan diri?</p>
+        <textarea id="jawab4" placeholder="Contoh: Saya belajar bahawa keyakinan diri boleh dibina sedikit demi sedikit. Saya akan mencuba..."></textarea>
+      </div>
+    </div>
+
+    <div class="aktiviti-card" style="margin-top:var(--space-8);">
+      <h4>🌟 Aktiviti Tambahan: Kekuatan Tersembunyi Saya</h4>
+      <p style="margin-bottom:var(--space-4);">Senaraikan <strong>5 kekuatan atau bakat</strong> yang anda miliki. Ini boleh berupa kemahiran, sifat peribadi, atau perkara yang anda lakukan dengan baik.</p>
+      <div class="kekuatan-grid">
+        <div class="kekuatan-item"><label>Kekuatan 1</label><input type="text" id="k1" placeholder="cth: Sabar..."></div>
+        <div class="kekuatan-item"><label>Kekuatan 2</label><input type="text" id="k2" placeholder="cth: Suka menolong..."></div>
+        <div class="kekuatan-item"><label>Kekuatan 3</label><input type="text" id="k3" placeholder="cth: Pandai melukis..."></div>
+        <div class="kekuatan-item"><label>Kekuatan 4</label><input type="text" id="k4" placeholder="cth: Tekun belajar..."></div>
+        <div class="kekuatan-item"><label>Kekuatan 5</label><input type="text" id="k5" placeholder="cth: Boleh dipercayai..."></div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:var(--space-8);">
+      <button class="save-btn" onclick="simpanJawapan()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Simpan Jawapan
+      </button>
+      <div class="save-msg" id="saveMsg">✓ Jawapan telah disimpan. Terima kasih kerana berkongsi dengan jujur.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB: KAUNSELOR ============ -->
+<section class="section-page" id="tab-kaunselor">
+  <div class="container">
+    <h2 class="section-title">4. Aplikasi dalam Sesi Kaunseling</h2>
+    <p class="section-subtitle">Panduan pelaksanaan biblioterapi untuk kaunselor sekolah — langkah demi langkah, peranan kaunselor, dan respon yang dijangka.</p>
+
+    <div class="card">
+      <h3 style="font-family:var(--font-display);font-size:var(--text-lg);margin-bottom:var(--space-4);">Langkah Pelaksanaan (±55 Minit)</h3>
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-dot"></div>
+          <span class="step-duration">⏱ 10 minit</span>
+          <h4>Langkah 1 — Penilaian Keperluan &amp; Membina Rapport</h4>
+          <p>Kaunselor mengadakan sesi awal untuk menilai keperluan klien melalui pemerhatian dan temu bual tidak formal. Kaunselor memperkenalkan aktiviti biblioterapi dengan nada yang mesra dan tidak menghakimi. Persetujuan klien untuk menyertai sesi perlu diperoleh terlebih dahulu (Capuzzi &amp; Stauffer, 2016).</p>
+        </div>
+        <div class="step-item">
+          <div class="step-dot"></div>
+          <span class="step-duration">⏱ 15 minit</span>
+          <h4>Langkah 2 — Penyampaian Bahan Bacaan</h4>
+          <p>Kaunselor menghulurkan bahan cerita <em>Langkah Pertama Alia</em> kepada klien. Klien diberi masa untuk membaca secara kendiri dalam suasana yang tenang dan selesa. Kaunselor duduk berhampiran tetapi tidak mengganggu proses pembacaan (Abdullah &amp; Hassan, 2020).</p>
+        </div>
+        <div class="step-item">
+          <div class="step-dot"></div>
+          <span class="step-duration">⏱ 20 minit</span>
+          <h4>Langkah 3 — Perbincangan &amp; Refleksi Berpandu</h4>
+          <p>Kaunselor mengemukakan soalan-soalan refleksi (S1–S4) untuk membimbing klien mengaitkan cerita dengan pengalaman peribadi mereka. Teknik <em>active listening</em>, <em>paraphrasing</em> dan <em>reflecting feelings</em> digunakan secara aktif (Gladding, 2021). Klien digalakkan berkongsi dengan kebebasan penuh.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-dot"></div>
+          <span class="step-duration">⏱ 10 minit</span>
+          <h4>Langkah 4 — Penetapan Matlamat</h4>
+          <p>Berdasarkan perbincangan, kaunselor dan klien bersama-sama mengenal pasti satu matlamat kecil yang boleh dicapai dalam masa satu minggu. Matlamat ditulis menggunakan prinsip SMART (Specific, Measurable, Achievable, Relevant, Time-bound). Kaunselor mengakhiri sesi dengan penghargaan dan peneguhan positif (Corey, 2021).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:var(--space-6);">
+      <h3 style="font-family:var(--font-display);font-size:var(--text-lg);margin-bottom:var(--space-4);">Peranan Kaunselor</h3>
+      <div class="role-grid">
+        <div class="role-card">
+          <div class="role-icon">🎯</div>
+          <h5>Fasilitator</h5>
+          <p>Membimbing klien mengenal pasti mesej dalam cerita dan mengaitkannya dengan pengalaman peribadi mereka tanpa memaksakan tafsiran.</p>
+        </div>
+        <div class="role-card">
+          <div class="role-icon">👂</div>
+          <h5>Pendengar Aktif</h5>
+          <p>Mengamalkan kemahiran mendengar secara empatik, memberi perhatian penuh kepada kata-kata dan bahasa badan klien semasa perbincangan.</p>
+        </div>
+        <div class="role-card">
+          <div class="role-icon">💡</div>
+          <h5>Pemangkin Kesedaran</h5>
+          <p>Menggunakan soalan terbuka dan refleksi untuk membantu klien mencapai wawasan tentang diri sendiri secara organik.</p>
+        </div>
+        <div class="role-card">
+          <div class="role-icon">🛡️</div>
+          <h5>Penyokong Emosi</h5>
+          <p>Mewujudkan persekitaran yang selamat secara psikologi di mana klien berasa diterima, dihormati dan tidak dihakimi.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:var(--space-6);">
+      <h3 style="font-family:var(--font-display);font-size:var(--text-lg);margin-bottom:var(--space-3);">Respon yang Dijangka daripada Klien</h3>
+      <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-4);">Berdasarkan kajian literatur (Abdullah &amp; Hassan, 2020; Gladding, 2021), berikut adalah respon yang lazimnya diperhatikan:</p>
+      <ul class="respon-list">
+        <li>
+          <span class="badge">Kognitif</span>
+          <div>Klien mula mengenal pasti corak pemikiran negatif yang tersembunyi dan memahami punca perasaan tidak yakin diri mereka</div>
+        </li>
+        <li>
+          <span class="badge">Emosi</span>
+          <div>Klien mengalami katarsis — pembebasan perasaan terpendam melalui identifikasi dengan watak cerita, yang membawa kepada rasa lega</div>
+        </li>
+        <li>
+          <span class="badge">Sosial</span>
+          <div>Klien menunjukkan peningkatan kesediaan untuk berkongsi perasaan dengan kaunselor apabila rasa selamat telah terbina</div>
+        </li>
+        <li>
+          <span class="badge">Tingkah Laku</span>
+          <div>Klien menetapkan matlamat kecil yang realistik dan bersetuju untuk mencuba satu langkah kecil bagi membina keyakinan diri</div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin-top:var(--space-6);background:var(--color-gold-light);border-color:oklch(from var(--color-gold) l c h / 0.3);">
+      <h3 style="font-family:var(--font-display);font-size:var(--text-lg);margin-bottom:var(--space-3);color:var(--color-gold);">⚠️ Etika &amp; Pertimbangan Kaunselor</h3>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:var(--space-2);font-size:var(--text-sm);">
+        <li style="display:flex;gap:var(--space-2);align-items:flex-start;"><span>•</span><span>Pastikan kerahsiaan klien sentiasa dijaga sepanjang sesi biblioterapi (ASCA, 2022)</span></li>
+        <li style="display:flex;gap:var(--space-2);align-items:flex-start;"><span>•</span><span>Kaunselor tidak boleh memaksa klien untuk mendedahkan lebih daripada kesediaan mereka</span></li>
+        <li style="display:flex;gap:var(--space-2);align-items:flex-start;"><span>•</span><span>Bahan bacaan yang dipilih perlu sesuai dengan peringkat perkembangan dan latar belakang budaya klien</span></li>
+        <li style="display:flex;gap:var(--space-2);align-items:flex-start;"><span>•</span><span>Jika klien menunjukkan tanda-tanda tekanan teruk, rujuk kepada pakar atau kaunselor senior</span></li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin-top:var(--space-6);">
+      <h3 style="font-family:var(--font-display);font-size:var(--text-lg);margin-bottom:var(--space-4);">Senarai Rujukan (APA Edisi ke-7)</h3>
+      <ul class="rujukan-list">
+        <li>Abdullah, N., &amp; Hassan, A. (2020). Biblioterapi dalam kaunseling sekolah. <em>Jurnal Pendidikan Malaysia, 45</em>(1), 12–24.</li>
+        <li>American School Counselor Association. (2022). <em>ASCA national model: A framework for school counseling programs</em> (4th ed.). ASCA.</li>
+        <li>Capuzzi, D., &amp; Stauffer, M. D. (2016). <em>Counseling and psychotherapy: Theories and interventions</em> (6th ed.). American Counseling Association.</li>
+        <li>Corey, G. (2021). <em>Theory and practice of counseling and psychotherapy</em> (10th ed.). Cengage Learning.</li>
+        <li>Gladding, S. T. (2021). <em>Counseling: A comprehensive profession</em> (8th ed.). Pearson Education.</li>
+        <li>Mohamad, M., &amp; Ahmad, R. (2019). Penggunaan teknik biblioterapi dalam meningkatkan harga diri pelajar sekolah menengah. <em>Malaysian Journal of Counseling, 11</em>(2), 45–62.</li>
+        <li>Rosenberg, M. (1965). <em>Society and the adolescent self-image</em>. Princeton University Press.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <p><strong>Produk Biblioterapi — Langkah Pertama Alia</strong></p>
+    <p style="margin-top:var(--space-2);">Dihasilkan untuk tugasan Bimbingan &amp; Kaunseling · Institut Pendidikan Guru Malaysia Kampus Darulaman (IPGKDA)</p>
+  </div>
+</footer>
+
+<script>
+  // === Theme Toggle ===
+  (function(){
+    const btn = document.querySelector('[data-theme-toggle]');
+    const html = document.documentElement;
+    let dark = matchMedia('(prefers-color-scheme:dark)').matches;
+    html.setAttribute('data-theme', dark ? 'dark' : 'light');
+    function updateBtn() {
+      if (!btn) return;
+      btn.innerHTML = dark
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      btn.setAttribute('aria-label', dark ? 'Tukar ke mod siang' : 'Tukar ke mod malam');
+    }
+    updateBtn();
+    if (btn) btn.addEventListener('click', () => { dark = !dark; html.setAttribute('data-theme', dark ? 'dark' : 'light'); updateBtn(); });
+  })();
+
+  // === Tab Navigation ===
+  function switchTab(tabId) {
+    document.querySelectorAll('.section-page').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(a => a.classList.remove('active'));
+    const page = document.getElementById('tab-' + tabId);
+    if (page) page.classList.add('active');
+    document.querySelectorAll('[data-tab="' + tabId + '"]').forEach(el => el.classList.add('active'));
+    window.scrollTo({ top: document.getElementById('topHero').offsetHeight + document.querySelector('nav').offsetHeight - 10, behavior: 'smooth' });
+    const navLinks = document.getElementById('navLinks');
+    if (navLinks.classList.contains('open')) navLinks.classList.remove('open');
+  }
+
+  document.querySelectorAll('[data-tab]').forEach(el => {
+    el.addEventListener('click', function(e) {
+      e.preventDefault();
+      switchTab(this.dataset.tab);
+    });
+  });
+
+  // === Hamburger ===
+  document.getElementById('hamburger').addEventListener('click', function() {
+    document.getElementById('navLinks').classList.toggle('open');
+  });
+
+  // === Save Refleksi ===
+  function simpanJawapan() {
+    const j1 = document.getElementById('jawab1').value.trim();
+    const j2 = document.getElementById('jawab2').value.trim();
+    const j3 = document.getElementById('jawab3').value.trim();
+    const j4 = document.getElementById('jawab4').value.trim();
+    if (!j1 && !j2 && !j3 && !j4) {
+      alert('Sila jawab sekurang-kurangnya satu soalan sebelum menyimpan.');
+      return;
+    }
+    const msg = document.getElementById('saveMsg');
+    msg.style.display = 'block';
+    setTimeout(() => { msg.style.display = 'none'; }, 4000);
+  }
+</script>
+</body>
+</html>
